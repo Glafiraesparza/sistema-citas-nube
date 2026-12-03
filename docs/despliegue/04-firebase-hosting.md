@@ -1,41 +1,33 @@
 # 04. Firebase Hosting
 
-## Objetivo
+## Frontend publicado
 
-Registrar la futura publicación del frontend React + Vite como aplicación de página única (SPA) en Firebase Hosting.
+El frontend React/Vite se publicó correctamente mediante Firebase Hosting:
 
-## Estado
+- Proyecto Firebase: `sistema-agenda-citas` (reutiliza el proyecto Google Cloud indicado por el equipo).
+- Sitio y URL: `https://sistema-agenda-citas.web.app`.
+- Salida de Vite: `frontend/dist`.
+- Configuración raíz: `firebase.json` y `.firebaserc`.
 
-**Realizado:** diagnóstico del frontend; se comprobó que las llamadas actuales usan direcciones `localhost:3000`.
+`firebase.json` configura Hosting como SPA: excluye archivos ocultos y `node_modules`, y reescribe las rutas a `index.html`.
 
-**Pendiente:** no hay `firebase.json` ni `.firebaserc`; no se configuró Firebase Hosting ni se publicó el frontend. `npm run build` sí pasó en validaciones locales anteriores, pero no se compiló con una URL de API de producción.
+## API y entornos
 
-## Cambios necesarios antes de publicar
+El cliente centraliza su URL en `frontend/src/config/api.js` mediante `VITE_API_BASE_URL`:
 
-1. Centralizar la URL base de la API mediante una variable pública de build, por ejemplo `VITE_API_URL`, y reemplazar las URLs `localhost` en el cliente frontend.
-2. Usar únicamente la URL pública final de Cloud Run en el build de producción. Las variables `VITE_*` se incorporan al bundle y no deben contener contraseñas, tokens privados ni cadenas de base de datos.
-3. Crear `firebase.json` con `hosting.public` apuntando a `dist`, exclusiones de archivos de desarrollo y una regla SPA que reescriba rutas al `index.html`.
-4. Seleccionar el proyecto Firebase y crear la configuración de Hosting (`.firebaserc` si se decide versionar el alias del proyecto).
-5. Compilar desde `frontend/` con `npm run build`; revisar el contenido de `dist` y probar `npm run preview` antes del deploy.
-6. Publicar únicamente Hosting con Firebase CLI después de confirmar que Cloud Run es accesible y CORS permite el origen del sitio.
-7. Configurar el origen Firebase final como `FRONTEND_URL` en Cloud Run y repetir la prueba CORS.
+- Desarrollo: `http://localhost:3000/api`.
+- Producción: `https://sistema-citas-backend-513829300561.us-east5.run.app/api`.
 
-El `vercel.json` existente contiene configuración específica de Vercel y no configura Firebase Hosting. Su eliminación o conservación como alternativa requiere una decisión aparte.
+Vite integra variables `VITE_*` dentro del JavaScript generado. Solo se deben incluir valores públicos: nunca contraseñas, tokens privados, `DATABASE_URL`, claves de Secret Manager ni credenciales Firebase. Los archivos de entorno frontend versionados contienen exclusivamente las URLs públicas de API; las variantes locales/privadas permanecen ignoradas.
 
-## Verificaciones posteriores planificadas
+## Compilación y publicación
 
-- Cargar la página inicial y navegar por rutas internas; confirmar el fallback SPA al recargar.
-- Iniciar sesión y comprobar llamadas a Cloud Run desde el navegador.
-- Revisar la consola de red: API con dominio Cloud Run, ausencia de `localhost`, errores CORS o secretos expuestos.
-- Probar flujos principales de Citas, Médicos, Pacientes y Horarios en el entorno autorizado.
+La compilación `npm run build` desde `frontend/` se completó correctamente y se informó que usa la URL de Cloud Run, no localhost. El bundle se publicó en Hosting. Antes de futuras publicaciones:
 
-## Evidencias por capturar
+1. Revisar rama y cambios; ejecutar `npm ci` si corresponde al flujo de entrega.
+2. Confirmar `VITE_API_BASE_URL` del build de producción y ejecutar `npm run build`.
+3. Revisar `frontend/dist` para confirmar URL de producción y ausencia de referencias privadas.
+4. Verificar reglas SPA y destino Firebase antes de desplegar solo Hosting.
+5. Probar carga, recarga de rutas, login, llamadas HTTPS a Cloud Run y CORS desde el navegador.
 
-- [Captura pendiente: configuración de Firebase Hosting con `dist` y rewrite SPA.]
-- [Captura pendiente: salida de `npm run build`.]
-- [Captura pendiente: página publicada y dominio asignado por Firebase; no hay URL pública actualmente.]
-- [Captura pendiente: solicitud del navegador a Cloud Run y respuesta CORS, sin tokens visibles.]
-
-## Pendiente
-
-No se ha seleccionado proyecto Firebase ni dominio. No existe URL pública que documentar. El despliegue debe esperar a que el backend de Cloud Run y la URL de API estén disponibles y verificados.
+El frontend es estático y no requiere Firebase SDK para servirse en Hosting. El origen Firebase debe permanecer configurado en `FRONTEND_URL` del backend.

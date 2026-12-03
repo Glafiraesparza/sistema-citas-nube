@@ -1,27 +1,17 @@
-# Despliegue en la nube
+# Despliegue y operación
 
-## Arquitectura objetivo
+Documentación final del **Sistema de Agenda y Citas para un Consultorio Médico General**, desarrollado para la materia Tecnologías Informáticas en la Nube.
 
-| Componente | Tecnología | Responsabilidad | Estado |
-|---|---|---|---|
-| Interfaz web | React + Vite, Firebase Hosting | Compilar y servir la aplicación como SPA | Pendiente |
-| API | Node.js + Express, Docker, Google Cloud Run | Exponer autenticación y operaciones de agenda | Preparación local completada; publicación pendiente |
-| Base de datos | PostgreSQL en Supabase | Persistencia de usuarios, médicos, pacientes, horarios y citas | Conexión de producción pendiente |
-| ORM | Prisma 7.10 + `@prisma/adapter-pg` | Acceso a PostgreSQL y gestión versionada del esquema | Cliente generado y configuración local comprobada |
+## Arquitectura desplegada
 
-## Objetivo
-
-Documentar las actividades, resultados y decisiones del despliegue. Los estados de esta carpeta distinguen entre trabajo realizado localmente y actividades que requieren acceso a Supabase, Google Cloud o Firebase.
-
-## Estado general comprobado
-
-- El backend dispone de Dockerfile multi-stage con Node 22, generación de Prisma Client durante la construcción y usuario no privilegiado en runtime.
-- La imagen se construyó y ejecutó localmente. `/api/health` respondió correctamente.
-- Express usa el puerto `PORT`, escucha en `0.0.0.0` y permite configurar CORS mediante `FRONTEND_URL`.
-- Prisma 7.10 generó el cliente correctamente. El estado de dos migraciones se consultó contra la base local, no contra Supabase.
-- No se ha conectado ni desplegado el backend en Supabase o Cloud Run.
-- No se ha compilado ni publicado el frontend en Firebase Hosting para esta arquitectura.
-- El frontend todavía contiene direcciones API de `localhost`; debe configurarse para consumir la URL futura de Cloud Run.
+| Componente | Tecnología/servicio | Ubicación o recurso |
+|---|---|---|
+| Frontend SPA | React, Vite, Bootstrap; Firebase Hosting | `https://sistema-agenda-citas.web.app` |
+| API | Node.js, Express, Docker; Cloud Run | `sistema-citas-backend`, `us-east5` |
+| Construcción | Google Cloud Build | Proyecto `sistema-agenda-citas` |
+| Imágenes | Artifact Registry | `sistema-citas-repo` |
+| Secretos | Google Secret Manager | `database-url`, `jwt-secret` |
+| Datos | Supabase PostgreSQL, Prisma 7 | AWS `us-east-2`, Session Pooler |
 
 ## Documentos
 
@@ -29,11 +19,16 @@ Documentar las actividades, resultados y decisiones del despliegue. Los estados 
 2. [Supabase y PostgreSQL](02-supabase.md)
 3. [Google Cloud Run](03-cloud-run.md)
 4. [Firebase Hosting](04-firebase-hosting.md)
+5. [Arquitectura](05-arquitectura.md)
+6. [Pruebas y seguridad](06-pruebas-y-seguridad.md)
+7. [Incidencias y soluciones](07-incidencias-y-soluciones.md)
+8. [Operación y mantenimiento](08-operacion-y-mantenimiento.md)
+9. [Resultados y conclusiones](09-resultados-y-conclusiones.md)
 
-## Convenciones de estado
+## Convenciones y seguridad
 
-- **Realizado:** verificado en el repositorio o mediante una prueba local documentada.
-- **Pendiente:** aún requiere comprobación o acceso a un servicio externo.
-- **Planificado:** acción propuesta para completar el despliegue; no debe interpretarse como ejecutada.
+- **Implementado/reportado:** resultado proporcionado por el equipo o registrado en la historia del proyecto.
+- **Verificado localmente:** comprobación ejecutada en código, build o entorno local/aislado; no equivale por sí misma a verificar una configuración cloud en vivo.
+- **Pendiente de consola:** dato que solo puede confirmarse con acceso autorizado a Google Cloud, Firebase o Supabase.
 
-No incluir contraseñas, tokens, secretos, archivos `.env` ni cadenas de conexión en esta documentación. Las capturas futuras deben ocultar valores sensibles.
+No publicar contraseñas, JWT, cadenas de conexión, valores de secretos, datos personales ni capturas que los contengan. Los nombres de recursos y las URL públicas no son secretos, pero los permisos y configuración de cada cuenta deben tratarse con acceso controlado.
