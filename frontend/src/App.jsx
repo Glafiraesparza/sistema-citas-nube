@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import axios from "axios";
+import { API_BASE_URL } from "./config/api.js";
 
 import Sidebar from "./components/Sidebar";
 
@@ -180,13 +181,13 @@ const headers = { Authorization: `Bearer ${token}` };
 
     try {
 
-const citasRes = await axios.get("http://localhost:3000/api/citas", { headers });
+const citasRes = await axios.get(API_BASE_URL + "/citas", { headers });
 
       setCitas(Array.isArray(citasRes.data) ? citasRes.data : []);
 
     } catch (error) {
 
-      console.error(error);
+      console.error(error.message);
 
       setMensaje(
 
@@ -206,11 +207,11 @@ const citasRes = await axios.get("http://localhost:3000/api/citas", { headers })
 
 const [medicosRes, pacientesRes, horariosRes] = await Promise.all([
 
-          axios.get("http://localhost:3000/api/medicos", { headers }),
+          axios.get(API_BASE_URL + "/medicos", { headers }),
 
-          axios.get("http://localhost:3000/api/pacientes", { headers }),
+          axios.get(API_BASE_URL + "/pacientes", { headers }),
 
-          axios.get("http://localhost:3000/api/horarios", { headers })
+          axios.get(API_BASE_URL + "/horarios", { headers })
 
         ]);
 
@@ -224,7 +225,7 @@ const [medicosRes, pacientesRes, horariosRes] = await Promise.all([
 
       } catch (error) {
 
-        console.error(error);
+        console.error(error.message);
 
         setMensaje(
 
@@ -266,7 +267,7 @@ e.preventDefault();
 
 const response = await axios.post(
 
-        "http://localhost:3000/api/auth/login",
+        API_BASE_URL + "/auth/login",
 
         {
 
@@ -289,18 +290,9 @@ const token = response.data.token;
       setUsuario(response.data.usuario);
 
       setMensaje("");
-
-
-
-      console.log("JWT:", token);
-
-      console.log("Usuario:", response.data.usuario);
-
-
-
     } catch (error) {
 
-      console.error(error);
+      console.error(error.message);
 
 
 
@@ -325,8 +317,8 @@ const cargarMedicos = async () => {
 const token = sessionStorage.getItem("token");
 const headers = { Authorization: `Bearer ${token}` };
 const [responseMedicos, responseHorarios] = await Promise.all([
-  axios.get("http://localhost:3000/api/medicos", { headers }),
-  axios.get("http://localhost:3000/api/horarios", { headers })
+  axios.get(API_BASE_URL + "/medicos", { headers }),
+  axios.get(API_BASE_URL + "/horarios", { headers })
 ]);
 
       setMedicos(responseMedicos.data);
@@ -342,7 +334,7 @@ const [responseMedicos, responseHorarios] = await Promise.all([
 
     } catch (error) {
 
-      console.error(error);
+      console.error(error.message);
 
 
 
@@ -402,7 +394,7 @@ const token = sessionStorage.getItem("token");
 
 const responseMedico = await axios.post(
 
-      "http://localhost:3000/api/medicos",
+      API_BASE_URL + "/medicos",
 
       {
 
@@ -438,7 +430,7 @@ const resultados = await Promise.allSettled(
 
         axios.post(
 
-          "http://localhost:3000/api/horarios",
+          API_BASE_URL + "/horarios",
 
           {
 
@@ -486,7 +478,7 @@ const fallidos = resultados.length - exitosos;
 
 const response = await axios.get(
 
-      "http://localhost:3000/api/medicos",
+      API_BASE_URL + "/medicos",
 
       {
 
@@ -505,7 +497,7 @@ const response = await axios.get(
     setMedicos(response.data);
 
 const responseHorarios = await axios.get(
-      "http://localhost:3000/api/horarios",
+      API_BASE_URL + "/horarios",
       {
         headers: {
           Authorization: `Bearer ${token}`
@@ -555,7 +547,7 @@ const responseHorarios = await axios.get(
 
   } catch (error) {
 
-    console.error(error);
+    console.error(error.message);
 
 
 
@@ -593,7 +585,7 @@ const guardarEdicionMedico = async (datos) => {
   try {
     const token = sessionStorage.getItem("token");
     const response = await axios.put(
-      `http://localhost:3000/api/medicos/${medicoEnEdicion.id}`,
+      `${API_BASE_URL}/medicos/${medicoEnEdicion.id}`,
       datos,
       {
         headers: {
@@ -611,7 +603,7 @@ const guardarEdicionMedico = async (datos) => {
     setMedicoEnEdicion(null);
     setMensaje(response.data.mensaje || "Médico actualizado correctamente");
   } catch (error) {
-    console.error(error);
+    console.error(error.message);
     setMensaje(
       error.response?.data?.mensaje || "Error al actualizar el médico"
     );
@@ -631,7 +623,7 @@ const token = sessionStorage.getItem("token");
 
 const response = await axios.get(
 
-      "http://localhost:3000/api/auth/usuarios-disponibles",
+      API_BASE_URL + "/auth/usuarios-disponibles",
 
       {
 
@@ -653,7 +645,7 @@ const response = await axios.get(
 
   } catch (error) {
 
-    console.error("Error al cargar usuarios:", error);
+    console.error("Error al cargar usuarios:", error.message);
 
 
 
@@ -681,7 +673,7 @@ const token = sessionStorage.getItem("token");
 
 const response = await axios.get(
 
-        "http://localhost:3000/api/pacientes",
+        API_BASE_URL + "/pacientes",
 
         {
 
@@ -709,7 +701,7 @@ const response = await axios.get(
 
     } catch (error) {
 
-      console.error(error);
+      console.error(error.message);
 
 
 
@@ -753,7 +745,7 @@ const token = sessionStorage.getItem("token");
 
       await axios.post(
 
-        "http://localhost:3000/api/pacientes",
+        API_BASE_URL + "/pacientes",
 
         {
 
@@ -793,7 +785,7 @@ const token = sessionStorage.getItem("token");
 
 const response = await axios.get(
 
-        "http://localhost:3000/api/pacientes",
+        API_BASE_URL + "/pacientes",
 
         {
 
@@ -831,7 +823,7 @@ const response = await axios.get(
 
     } catch (error) {
 
-      console.error("Error al crear paciente:", error);
+      console.error("Error al crear paciente:", error.message);
 
 
 
@@ -857,7 +849,7 @@ const guardarEdicionPaciente = async (datos) => {
   try {
     const token = sessionStorage.getItem("token");
     const response = await axios.put(
-      `http://localhost:3000/api/pacientes/${pacienteEnEdicion.id}`,
+      `${API_BASE_URL}/pacientes/${pacienteEnEdicion.id}`,
       datos,
       {
         headers: {
@@ -877,7 +869,7 @@ const guardarEdicionPaciente = async (datos) => {
     setPacienteEnEdicion(null);
     setMensaje(response.data.mensaje || "Paciente actualizado correctamente");
   } catch (error) {
-    console.error(error);
+    console.error(error.message);
     setMensaje(
       error.response?.data?.mensaje || "Error al actualizar el paciente"
     );
@@ -897,7 +889,7 @@ const token = sessionStorage.getItem("token");
 
 const response = await axios.get(
 
-        "http://localhost:3000/api/horarios",
+        API_BASE_URL + "/horarios",
 
         {
 
@@ -925,7 +917,7 @@ const response = await axios.get(
 
     } catch (error) {
 
-      console.error(error);
+      console.error(error.message);
 
 
 
@@ -953,7 +945,7 @@ const token = sessionStorage.getItem("token");
 
 const response = await axios.get(
 
-        "http://localhost:3000/api/citas",
+        API_BASE_URL + "/citas",
 
         {
 
@@ -985,7 +977,7 @@ const response = await axios.get(
 
     } catch (error) {
 
-      console.error(error);
+      console.error(error.message);
 
 
 
@@ -1029,7 +1021,7 @@ const token = sessionStorage.getItem("token");
 
 const response = await axios.get(
 
-      "http://localhost:3000/api/citas/disponibilidad",
+      API_BASE_URL + "/citas/disponibilidad",
 
       {
 
@@ -1063,7 +1055,7 @@ const response = await axios.get(
 
   } catch (error) {
 
-    console.error(error);
+    console.error(error.message);
 
 
 
@@ -1121,7 +1113,7 @@ let pacienteId;
 
 const pacienteResponse = await axios.get(
 
-        "http://localhost:3000/api/pacientes",
+        API_BASE_URL + "/pacientes",
 
         {
 
@@ -1171,7 +1163,7 @@ const paciente = pacienteResponse.data.find(
 
     await axios.post(
 
-      "http://localhost:3000/api/citas",
+      API_BASE_URL + "/citas",
 
       {
 
@@ -1231,7 +1223,7 @@ const paciente = pacienteResponse.data.find(
 
   } catch (error) {
 
-    console.error(error);
+    console.error(error.message);
 
 
 
@@ -1273,7 +1265,7 @@ const token = sessionStorage.getItem("token");
 
       await axios.put(
 
-        `http://localhost:3000/api/citas/${id}`,
+        `${API_BASE_URL}/citas/${id}`,
 
         {
 
@@ -1305,7 +1297,7 @@ const token = sessionStorage.getItem("token");
 
     } catch (error) {
 
-      console.error(error);
+      console.error(error.message);
 
 
 
@@ -1347,7 +1339,7 @@ const token = sessionStorage.getItem("token");
 
     await axios.put(
 
-      `http://localhost:3000/api/citas/${id}`,
+      `${API_BASE_URL}/citas/${id}`,
 
       {
 
@@ -1379,7 +1371,7 @@ const token = sessionStorage.getItem("token");
 
   } catch (error) {
 
-    console.error(error);
+    console.error(error.message);
 
 
 
@@ -1435,7 +1427,7 @@ const token = sessionStorage.getItem("token");
 
 const response = await axios.get(
 
-      "http://localhost:3000/api/citas/disponibilidad",
+      API_BASE_URL + "/citas/disponibilidad",
 
       {
 
@@ -1469,7 +1461,7 @@ const response = await axios.get(
 
   } catch (error) {
 
-    console.error(error);
+    console.error(error.message);
 
 
 
@@ -1507,7 +1499,7 @@ const token = sessionStorage.getItem("token");
 
     await axios.put(
 
-      `http://localhost:3000/api/citas/${citaReprogramar.id}`,
+      `${API_BASE_URL}/citas/${citaReprogramar.id}`,
 
       {
 
@@ -1555,7 +1547,7 @@ const token = sessionStorage.getItem("token");
 
   } catch (error) {
 
-    console.error(error);
+    console.error(error.message);
 
 
 
@@ -1621,7 +1613,7 @@ const token = sessionStorage.getItem("token");
 
 const response = await axios.get(
 
-        "http://localhost:3000/api/medicos",
+        API_BASE_URL + "/medicos",
 
         {
 
@@ -1645,7 +1637,7 @@ const response = await axios.get(
 
 const pacientesResponse = await axios.get(
 
-          "http://localhost:3000/api/pacientes",
+          API_BASE_URL + "/pacientes",
 
           {
 
@@ -1679,7 +1671,7 @@ const pacientesResponse = await axios.get(
 
     } catch (error) {
 
-      console.error(error);
+      console.error(error.message);
 
       setMensaje("Error al cargar los médicos");
 
@@ -2417,7 +2409,7 @@ const token = sessionStorage.getItem("token");
 
 const response = await axios.get(
 
-                      "http://localhost:3000/api/medicos",
+                      API_BASE_URL + "/medicos",
 
                       {
 
@@ -2441,7 +2433,7 @@ const response = await axios.get(
 
 const pacientesResponse = await axios.get(
 
-                          "http://localhost:3000/api/pacientes",
+                          API_BASE_URL + "/pacientes",
 
                           {
 
@@ -2471,7 +2463,7 @@ const pacientesResponse = await axios.get(
 
                   } catch (error) {
 
-                    console.error(error);
+                    console.error(error.message);
 
                     setMensaje("Error al cargar los médicos");
 
